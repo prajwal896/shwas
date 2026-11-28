@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shwas | Urban Air Quality Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101c2b;--mute:#566574;--line:#cdd6dd;--paper:#fbfcfc;--accent:#1f4e8c;--tone:#8fb32f;--r:6px}
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.55 "Public Sans",system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--tone) 9%,#edf0f2);transition:background .6s}
+h1,h2,h3,h4,.big{font-family:"Bricolage Grotesque","Public Sans",sans-serif;margin:0;letter-spacing:-.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:baseline;gap:14px;padding:16px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--paper)}
+header h1{font-size:26px;font-weight:700}header span{color:var(--mute);font-size:14px}
+.src{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;padding:12px clamp(16px,4vw,40px);background:var(--ink);color:#e8eef3;font-size:14px}
+.src b{font-weight:600}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#58d68d;margin-right:8px}.dot.model{background:#f4c542}
+.src a{color:#9cc3ff}.src button{margin-left:auto;background:transparent;border:1px solid #5d6d7e;color:#fff;border-radius:var(--r);padding:4px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:28px;padding:28px clamp(16px,4vw,40px);max-width:1320px;margin:auto}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+form{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;align-self:start;position:sticky;top:12px;display:grid;gap:14px}
+@media(max-width:900px){form{position:static}}
+form h2{font-size:20px}label,.lb{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+select,textarea,input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.persona{display:grid;gap:6px}.persona label{font-weight:500;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;cursor:pointer;margin:0;background:#fff}
+.persona input{margin-right:8px}.persona label:has(input:checked){border-color:var(--accent);background:#eaf1fb;box-shadow:inset 3px 0 0 var(--accent)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:var(--r);padding:12px;font-weight:600;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:none;border:1px solid var(--line);border-radius:var(--r);padding:7px;cursor:pointer;font-size:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:22px}
+.read{display:grid;grid-template-columns:auto 1fr;gap:8px 32px;align-items:end}@media(max-width:600px){.read{grid-template-columns:1fr}}
+.big{font-size:clamp(72px,12vw,120px);line-height:.9;font-weight:700;color:var(--tc,var(--ink))}
+.cat{font-size:24px;font-weight:700}.sub{color:var(--mute);font-size:14px}
+.ruler{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:26px;position:relative}.ruler i{flex:1}
+.mk{position:absolute;top:-6px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .6s}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.chips span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px;background:#fff}
+h3{font-size:20px;margin-bottom:4px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:14px}.bars div{flex:1;border-radius:3px 3px 0 0;min-height:3px}
+.bars .best{outline:2px solid var(--accent);outline-offset:1px}
+.hrs{display:flex;gap:3px;font-size:11px;color:var(--mute)}.hrs span{flex:1;text-align:center;overflow:visible;white-space:nowrap}
+.win{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px;font-size:14px}
+.item{border-top:1px solid var(--line);padding:16px 0}.item:first-of-type{margin-top:12px}
+.item h4{font-size:17px}.item p{margin:4px 0}
+.wi{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin-top:8px;font-size:14.5px;color:#2d3b49}@media(max-width:700px){.wi{grid-template-columns:1fr}}
+.wi b{display:block;color:var(--accent);font-size:13px}
+.by{font-size:13px;color:var(--mute);margin:-8px 0 16px}
+.err{background:#fdecea;border:1px solid #f1aeb5;color:#842029;padding:12px 16px;border-radius:var(--r)}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,#dde3e8,#eef1f3,#dde3e8);background-size:200%;animation:sh 1.2s infinite;margin:10px 0}@keyframes sh{to{background-position:-200% 0}}
+footer{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Shwas</h1><span>Urban air quality assistant for Indian cities</span></header>
+<div class="src" id="src" role="status"><span>Loading live air quality data…</span></div>
+<div class="grid">
+<form id="f">
+  <h2>Your profile</h2>
+  <div><label for="city">City</label><select id="city"></select>
+    <button type="button" class="ghost" id="loc" style="margin-top:6px;width:100%">Use my current location</button></div>
+  <div><span class="lb">Who is this plan for?</span><div class="persona" id="persona"></div></div>
+  <div><label for="commute">How do you usually travel?</label><select id="commute">
+    <option>Two-wheeler</option><option>Car</option><option>Metro or bus</option><option>Auto or e-rickshaw</option><option>Walk or cycle</option><option>Mostly work or study from home</option></select></div>
+  <div><label for="cook">Cooking fuel at home</label><select id="cook"><option>LPG</option><option>Piped gas</option><option>Induction</option><option>Wood, coal or biomass</option></select></div>
+  <div><span class="lb">Home and health</span>
+    <div class="chk"><input type="checkbox" id="pur"><label for="pur" style="font-weight:400;margin:0">I have an air purifier</label></div>
+    <div class="chk"><input type="checkbox" class="cond" value="asthma or other lung condition" id="c1"><label for="c1" style="font-weight:400;margin:0">Asthma or lung condition</label></div>
+    <div class="chk"><input type="checkbox" class="cond" value="heart condition" id="c2"><label for="c2" style="font-weight:400;margin:0">Heart condition</label></div>
+    <div class="chk"><input type="checkbox" class="cond" value="pregnancy" id="c3"><label for="c3" style="font-weight:400;margin:0">Pregnancy</label></div></div>
+  <div><label for="notes">Anything else? (optional)</label><textarea id="notes" rows="2" maxlength="200" placeholder="e.g. school drop-off at 8 am, 12 km office commute"></textarea></div>
+  <button class="btn" id="go">Get my plan</button>
+</form>
+<main id="out"></main>
+</div>
+<footer>AQI is computed in code from retrieved pollutant concentrations using the CPCB National AQI breakpoints. The AI model never generates or estimates AQI values; it only interprets the retrieved data. Hourly outlook is a model forecast (Open-Meteo, CC BY 4.0). This is general guidance, not medical advice.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IST={timeZone:'Asia/Kolkata'};
+const fmt=d=>new Date(d).toLocaleString('en-IN',{...IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})+' IST';
+const hr=d=>new Date(d).toLocaleString('en-IN',{...IST,hour:'numeric',hour12:true}).replace(' ','').toLowerCase();
+const COLORS=['#3f9b4a','#8fb32f','#c9a400','#e07b00','#d63a2f','#9b2118'],NAMES={pm25:'PM2.5',pm10:'PM10',no2:'NO₂',so2:'SO₂',o3:'O₃',co:'CO'},UNIT={co:'mg/m³'};
+const col=a=>COLORS[[50,100,200,300,400].filter(x=>a>x).length];
+let air=null,geo=null;
+
+async function api(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+async function init(){
+  const m=await api('/api/cities');
+  $('#city').innerHTML=m.cities.map(c=>`<option>${esc(c.name)}</option>`).join('');$('#city').value='Delhi';
+  $('#persona').innerHTML=m.personas.map((p,i)=>`<label><input type="radio" name="p" value="${esc(p)}" ${i?'':'checked'}>${esc(p)}</label>`).join('');
+  loadAir();
+}
+async function loadAir(){
+  $('#src').innerHTML='<span>Fetching live data…</span>';$('#out').innerHTML='<div class="panel"><div class="sk"></div><div class="sk" style="width:60%"></div></div>';
+  try{
+    const q=geo?`lat=${geo.lat}&lon=${geo.lon}`:`city=${encodeURIComponent($('#city').value)}`;
+    air=await api('/api/air?'+q);renderAir();
+  }catch(e){$('#src').innerHTML='<span>Live data unavailable</span>';$('#out').innerHTML=`<div class="err">${esc(e.message)}. Check your internet connection and press Refresh.</div>`;}
+}
+function renderAir(){
+  const a=air,mins=Math.max(0,Math.round((Date.now()-Date.parse(a.time))/6e4));
+  document.documentElement.style.setProperty('--tone',a.color);
+  $('#src').innerHTML=`<span><i class="dot ${a.source.kind}"></i><b>Data source:</b> <a href="${esc(a.source.url)}" target="_blank" rel="noopener">${esc(a.source.name)}</a></span>
+   <span>${esc(a.source.detail)}</span><span><b>${a.source.kind==='measured'?'Measured':'Model time'}:</b> ${fmt(a.time)} (${mins<90?mins+' min':Math.round(mins/60)+' h'} ago)</span><span><b>Fetched:</b> ${fmt(a.fetchedAt)}</span><button id="rf">Refresh</button>`;
+  $('#rf').onclick=()=>{loadAir()};
+  const w=a.weather,o=a.outlook,best=o&&o.cleanest_3h.from,bi=best?a.hourly.findIndex(h=>h.t===best):-1;
+  const chips=Object.entries(a.conc).filter(([,v])=>v!=null).map(([k,v])=>`<span>${NAMES[k]||k} <b>${(+v).toFixed(k==='co'?2:0)}</b> ${UNIT[k]||'µg/m³'}</span>`).join('');
+  $('#out').innerHTML=`<section class="panel" aria-label="Current air quality"><div class="read"><div class="big" style="--tc:${a.color}">${a.aqi}</div>
+   <div><div class="cat" style="color:${a.color}">${a.name} in ${esc(a.city)}</div><div class="sub">CPCB AQI scale, main pollutant ${NAMES[a.main]||a.main}</div></div></div>
+   <div class="ruler" aria-hidden="true">${COLORS.map(c=>`<i style="background:${c}"></i>`).join('')}<div class="mk" style="left:${Math.min(a.aqi,500)/5}%"></div></div>
+   <div class="scale"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span></div>
+   <p style="margin:16px 0 0"><b>Health impact (CPCB):</b> ${esc(a.health)}</p>
+   <div class="chips">${chips}${w?`<span>${w.temp_c}°C</span><span>Humidity ${w.humidity_pct}%</span><span>Wind ${w.wind_kmh} km/h</span>`:''}</div></section>
+   ${a.hourly.length?`<section class="panel"><h3>Next 24 hours</h3><div class="sub">Model forecast of AQI from PM2.5 and PM10. Outlined bars mark the cleanest 3 hours.</div>
+   <div class="bars">${a.hourly.map((h,i)=>`<div class="${i>=bi&&i<bi+3&&bi>=0?'best':''}" title="${hr(h.t)}: AQI ${h.aqi}" style="height:${Math.max(2,Math.min(h.aqi,500)/5)}%;background:${col(h.aqi)}"></div>`).join('')}</div>
+   <div class="hrs">${a.hourly.map((h,i)=>`<span>${i%4===0?hr(h.t):''}</span>`).join('')}</div>
+   ${o?`<div class="win"><span><b>Cleanest:</b> from ${hr(o.cleanest_3h.from)}, AQI about ${o.cleanest_3h.avg_aqi}</span><span><b>Worst:</b> from ${hr(o.worst_3h.from)}, AQI about ${o.worst_3h.avg_aqi}</span></div>`:''}</section>`:''}
+   <div id="plan"><div class="panel"><h3>Personal plan</h3><p class="sub">Choose your profile and press Get my plan to receive advice for today's air.</p></div></div>`;
+}
+const SECT=[['routine','Low-emission daily routine','Commute, trips and timing based on today\'s air.'],['indoor','Indoor air quality','Keep the air inside your home cleaner.'],['sustainable','Sustainable alternatives','Choices that cut pollution at the source.']];
+function renderPlan(r){
+  $('#plan').innerHTML=`<div class="panel"><h3>${esc(r.plan.headline)}</h3><div class="by">Advice generated by ${esc(r.by)} from the live data above.</div></div>`+
+  SECT.map(([k,t,d])=>`<section class="panel"><h3>${t}</h3><div class="sub">${d}</div>${(r.plan[k]||[]).map(i=>`<div class="item"><h4>${esc(i.title)}</h4><p>${esc(i.action)}</p>
+   <div class="wi"><div><b>Why this works</b>${esc(i.why)}</div><div><b>Impact</b>${esc(i.impact)}</div></div></div>`).join('')}</section>`).join('');
+  $('#plan').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+$('#city').onchange=()=>{geo=null;loadAir()};
+$('#loc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{geo={lat:p.coords.latitude.toFixed(4),lon:p.coords.longitude.toFixed(4)};loadAir()},()=>alert('Location permission denied. Pick your city instead.')):alert('Location is not supported in this browser.');
+$('#f').onsubmit=async e=>{e.preventDefault();const b=$('#go');b.disabled=true;b.textContent='Preparing your plan…';
+  $('#plan').innerHTML='<div class="panel"><div class="sk"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:50%"></div></div>';
+  try{renderPlan(await api('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    city:$('#city').value,...(geo||{}),persona:document.querySelector('input[name=p]:checked').value,commute:$('#commute').value,cooking:$('#cook').value,
+    purifier:$('#pur').checked,conditions:[...document.querySelectorAll('.cond:checked')].map(c=>c.value),notes:$('#notes').value})}))}
+  catch(err){$('#plan').innerHTML=`<div class="err">${esc(err.message)}</div>`}
+  b.disabled=false;b.textContent='Get my plan';};
+init().catch(e=>{$('#out').innerHTML=`<div class="err">${esc(e.message)}</div>`});
+</script></body></html>
