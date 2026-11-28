@@ -1,1 +1,1 @@
-module.exports = require('../server.js');
+const handler = require('../server.js'); module.exports = (req, res) => { try { const u = new URL(req.url, 'http://x'); const p = u.searchParams.get('__path'); if (p) { u.searchParams.delete('__path'); const q = u.searchParams.toString(); req.url = p + (q ? '?' + q : ''); } } catch (e) {} return handler(req, res); };
