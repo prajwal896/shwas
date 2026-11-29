@@ -167,3 +167,74 @@ test('POST /api/plan is rate-limited after 30 requests from one IP', async () =>
     assert.match(json(last).error, /Too many/);
   } finally { restore(); }
 });
+
+test('GET /api/cities reports ai:true when a Gemini key is set', async () => {
+  process.env.GEMINI_API_KEY = 'test-key';
+  try {
+    const res = mockRes();
+    await handler(mockReq('/api/cities'), res);
+    assert.equal(json(res).ai, true);
+  } finally { delete process.env.GEMINI_API_KEY; }
+});
+
+test('GET /api/air works with lat/lon as well as a city name', async () => {
+  const restore = stubFetch();
+  try {
+    const res = mockRes();
+    await handler(mockReq('/api/air?lat=18.52&lon=73.85'), res);
+    assert.equal(res.status, 200);
+    assert.equal(json(res).city, 'My location');
+  } finally { restore(); }
+});
+
+test('POST /api/plan with a mocked Gemini key returns a Gemini plan', async () => {
+  process.env.GEMINI_API_KEY = 'test-key';
+  const original = global.fetch;
+  global.fetch = async (url, opts) => {
+    const u = String(url);
+    if (u.includes('generativelanguage.googleapis.com')) {
+      return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ headline: 'Delhi is Very Poor today.', routine: [{ title: 'T', action: 'A', why: 'W', impact: 'I' }], indoor: [{ title: 'T', action: 'A', why: 'W', impact: 'I' }], sustainable: [{ title: 'T', action: 'A', why: 'W', impact: 'I' }] }) }] } }] }) };
+    }
+    if (u.includes('air-quality-api.open-meteo.com')) {
+      return { ok: true, json: async () => ({
+        current: { time: '2026-11-29T12:00', pm10: 320, pm2_5: 210, carbon_monoxide: 1200, nitrogen_dioxide: 60, sulphur_dioxide: 20, ozone: 40 },
+        hourly: { time: Array.from({ length: 24 }, (_, i) => `2026-11-29T${String(i).padStart(2, '0')}:00`), pm10: Array(24).fill(300), pm2_5: Array(24).fill(200) },
+      }) };
+    }
+    return { ok: true, json: async () => ({ current: { temperature_2m: 18, relative_humidity_2m: 60, wind_speed_10m: 8 } }) };
+  };
+  try {
+    const res = mockRes();
+    await handler(mockReq('/api/plan', { method: 'POST', body: JSON.stringify({ city: 'Delhi', persona: 'Student' }) }), res);
+    assert.equal(res.status, 200);
+    assert.match(json(res).by, /Gemini/);
+    assert.equal(json(res).plan.headline, 'Delhi is Very Poor today.');
+  } finally { global.fetch = original; delete process.env.GEMINI_API_KEY; }
+});
+
+test('POST /api/plan rejects a body over 10 KB with 400', async () => {
+  const res = mockRes();
+  await handler(mockReq('/api/plan', { method: 'POST', body: JSON.stringify({ city: 'Delhi', notes: 'x'.repeat(11000) }) }), res);
+  assert.equal(res.status, 400);
+  assert.match(json(res).error, /too large/);
+});
+
+test('API responses carry no-store and a locked-down CSP', async () => {
+  const res = mockRes();
+  await handler(mockReq('/api/cities'), res);
+  assert.equal(res.headers['Cache-Control'], 'no-store');
+  assert.equal(res.headers['Content-Security-Policy'], "default-src 'none'; frame-ancestors 'none'");
+  assert.equal(res.headers['X-Frame-Options'], 'DENY');
+});
+
+test('GET /api/air for an unknown city does not call the upstream APIs', async () => {
+  let calls = 0;
+  const original = global.fetch;
+  global.fetch = async () => { calls++; return { ok: true, json: async () => ({}) }; };
+  try {
+    const res = mockRes();
+    await handler(mockReq('/api/air?city=Atlantis'), res);
+    assert.equal(res.status, 400);
+    assert.equal(calls, 0);
+  } finally { global.fetch = original; }
+});

@@ -42,3 +42,21 @@ test('fallback: no outlook still produces a usable plan', () => {
   const plan = fallback({ ...baseAir, outlook: null });
   assert.ok(plan.routine[0].action.length > 0);
 });
+
+test('fallback: routine has 2 items, indoor 2, sustainable 1', () => {
+  const plan = fallback(baseAir);
+  assert.equal(plan.routine.length, 2);
+  assert.equal(plan.indoor.length, 2);
+  assert.equal(plan.sustainable.length, 1);
+});
+
+test('fallback: cleanest-window advice quotes the outlook AQI when present', () => {
+  const plan = fallback(baseAir);
+  assert.match(plan.routine[0].action, /210/);
+});
+
+test('fallback: Good air headline still names the category', () => {
+  const plan = fallback({ ...baseAir, aqi: 32, name: 'Good', main: 'pm10', outlook: null });
+  assert.ok(plan.headline.includes('32'));
+  assert.ok(plan.headline.includes('Good'));
+});

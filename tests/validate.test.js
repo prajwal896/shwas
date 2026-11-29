@@ -53,3 +53,40 @@ test('validatePlanBody: unknown city, bad body and long notes are rejected or tr
   assert.equal(geo.city.name, 'My location');
   assert.equal(validatePlanBody({ lat: 999, lon: 73 }).ok, false);
 });
+
+test('cleanText: trims, caps length and handles non-strings', () => {
+  const { cleanText } = require('../lib/validate');
+  assert.equal(cleanText('  hello  ', 10), 'hello');
+  assert.equal(cleanText('abcdefghij', 5), 'abcde');
+  assert.equal(cleanText(null, 10), '');
+  assert.equal(cleanText(123, 10), '');
+  assert.equal(cleanText('', 10), '');
+});
+
+test('parseCoords: whitespace and plus signs are accepted, empty strings rejected', () => {
+  assert.deepEqual(parseCoords(new URLSearchParams('lat= 18.5 &lon=73.8')), { lat: 18.5, lon: 73.8 });
+  assert.equal(parseCoords(new URLSearchParams('lat=&lon=73')), null);
+  assert.equal(parseCoords(new URLSearchParams('lat=18&lon=')), null);
+});
+
+test('validatePlanBody: lat/lon given as strings still work', () => {
+  const r = validatePlanBody({ lat: '18.52', lon: '73.85' });
+  assert.equal(r.ok, true);
+  assert.equal(r.city.name, 'My location');
+});
+
+test('validatePlanBody: at most 4 health conditions are kept', () => {
+  const r = validatePlanBody({
+    city: 'Delhi',
+    conditions: ['pregnancy', 'heart condition', 'asthma or other lung condition', 'pregnancy', 'heart condition'],
+  });
+  assert.equal(r.ok, true);
+  assert.ok(r.profile.conditions.length <= 3); // only 3 valid values exist, deduped
+});
+
+test('validatePlanBody: purifier must be exactly true to count', () => {
+  assert.equal(validatePlanBody({ city: 'Delhi', purifier: true }).profile.purifier, true);
+  assert.equal(validatePlanBody({ city: 'Delhi', purifier: 'yes' }).profile.purifier, false);
+  assert.equal(validatePlanBody({ city: 'Delhi', purifier: 1 }).profile.purifier, false);
+  assert.equal(validatePlanBody({ city: 'Delhi' }).profile.purifier, false);
+});

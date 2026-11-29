@@ -62,3 +62,49 @@ test('gemini: no API key throws before any network call', async () => {
     assert.equal(calls, 0);
   } finally { global.fetch = original; }
 });
+
+test('gemini: GEMINI_MODEL pins a single model', async () => {
+  process.env.GEMINI_MODEL = 'gemini-3.8-flash';
+  const seen = [];
+  const original = global.fetch;
+  global.fetch = async (url) => { seen.push(String(url)); return { ok: true, json: async () => geminiReply(GOOD_PLAN) }; };
+  try {
+    const r = await gemini(INPUT);
+    assert.equal(seen.length, 1);
+    assert.match(seen[0], /gemini-3\.8-flash/);
+    assert.equal(r.model, 'gemini-3.8-flash');
+  } finally { global.fetch = original; delete process.env.GEMINI_MODEL; }
+});
+
+test('gemini: when every model fails, it throws the last error', async () => {
+  const original = global.fetch;
+  global.fetch = async () => ({ ok: false, status: 503, text: async () => 'overloaded' });
+  try {
+    await assert.rejects(() => gemini(INPUT), /503/);
+  } finally { global.fetch = original; }
+});
+
+test('gemini: a 2.5-flash model sends thinkingBudget 0 in the request', async () => {
+  process.env.GEMINI_MODEL = 'gemini-2.5-flash-lite';
+  let sentBody = null;
+  const original = global.fetch;
+  global.fetch = async (url, opts) => { sentBody = JSON.parse(opts.body); return { ok: true, json: async () => geminiReply(GOOD_PLAN) }; };
+  try {
+    await gemini(INPUT);
+    assert.deepEqual(sentBody.generationConfig.thinkingConfig, { thinkingBudget: 0 });
+    assert.equal(sentBody.generationConfig.responseMimeType, 'application/json');
+    assert.ok(sentBody.systemInstruction.parts[0].text.length > 100);
+  } finally { global.fetch = original; delete process.env.GEMINI_MODEL; }
+});
+
+test('gemini: the prompt input is passed through as JSON in the request', async () => {
+  let sentBody = null;
+  const original = global.fetch;
+  global.fetch = async (url, opts) => { sentBody = JSON.parse(opts.body); return { ok: true, json: async () => geminiReply(GOOD_PLAN) }; };
+  try {
+    await gemini({ city: 'Pune', live_air: { aqi_cpcb_scale: 42 } });
+    const userText = sentBody.contents[0].parts[0].text;
+    assert.match(userText, /Pune/);
+    assert.match(userText, /42/);
+  } finally { global.fetch = original; }
+});
