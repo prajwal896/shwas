@@ -14,7 +14,7 @@ const CITIES = [['Delhi',28.6139,77.209],['Mumbai',19.076,72.8777],['Pune',18.52
   .map(([name, lat, lon]) => ({ name, lat, lon }));
 
 const j = async (u, o = {}) => { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw new Error(r.status + ' ' + u.split('?')[0]); return r.json(); };
+  if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error(r.status + '' + u.split('?')[0] + '' + t.slice(0, 300)); } return r.json(); };
 
 // ---- CPCB National AQI sub-index (computed in code, never by the LLM) ----
 const LIM = { pm25:[30,60,90,120,250,380], pm10:[50,100,250,350,430,600], no2:[40,80,180,280,400,800],
