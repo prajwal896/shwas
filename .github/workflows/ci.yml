@@ -1,0 +1,23 @@
+# CI: every push and pull request runs the full test suite on Node 20 and 22.
+# No dependencies are installed — tests use Node's built-in runner (node --test).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm test
+      - run: node --check server.js && node --check lib/handler.js
