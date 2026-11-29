@@ -57,7 +57,7 @@ lib/
   handler.js         The one HTTP handler used locally and on Vercel
   fetch-json.js      fetch with a 15 s timeout and diagnosable errors
 public/index.html    The UI (skip link, live regions, text alternative for charts)
-tests/               28 tests, Node's built-in runner, zero dependencies
+tests/               74 tests, Node's built-in runner, zero dependencies
 .github/workflows/  CI: npm test on Node 20 + 22 for every push/PR
 ```
 
@@ -76,7 +76,7 @@ tests/               28 tests, Node's built-in runner, zero dependencies
 ## Testing
 
 ```bash
-npm test          # 28 tests, no install needed (node --test)
+npm test          # 74 tests, no install needed (node --test)
 ```
 
 What is covered: CPCB sub-index boundaries for every pollutant, worst-pollutant selection, category mapping, distance maths, fallback plan shape and content, input validation (unknown city, bad coords, bad JSON, long notes, duplicate conditions), the HTTP surface (`/api/cities`, `/api/air`, `/api/plan` success / 400 / 404 / 405 / 429), security headers, the 5-minute air cache, Gemini's schema validation and model fallback, and that no network call happens without an API key. Upstream APIs are stubbed in tests — no test hits the real internet. CI runs the same suite on Node 20 and 22.
